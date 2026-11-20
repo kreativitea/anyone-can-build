@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaidai Eats PRD</title>
+<style>
+  /* Solarized, the course tokens (lectures/shared/deck.css). The page follows the
+     device's light or dark setting; the button in the top bar overrides it. */
+  :root {
+    --font-sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, "Hiragino Sans", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Roboto Mono", "Liberation Mono", monospace;
+    color-scheme: light;
+    --paper: #fdf6e3; --panel: #fffdf6; --ink: #073642; --muted: #657b83;
+    --line: #e7e0c9; --chip: #efe8d0; --code-bg: #eee8d5;
+    --accent: #268bd2; --accent-2: #2aa198; --good: #859900; --bad: #dc322f;
+    --orange: #cb4b16; --violet: #6c71c4; --on-accent: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --paper: #002b36; --panel: #073642; --ink: #eee8d5; --muted: #93a1a1;
+      --line: #0e4b59; --chip: #083f4c; --code-bg: #052d38;
+      --accent: #289be2; --good: #93a300; --on-accent: #002b36;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #002b36; --panel: #073642; --ink: #eee8d5; --muted: #93a1a1;
+    --line: #0e4b59; --chip: #083f4c; --code-bg: #052d38;
+    --accent: #289be2; --good: #93a300; --on-accent: #002b36;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.55 var(--font-sans); -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: var(--accent); }
+  code, pre, kbd, .mono { font-family: var(--font-mono); }
+  code { font-size: .88em; background: var(--code-bg); padding: .08em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+  pre {
+    font-size: 13px; line-height: 1.5; background: var(--code-bg); padding: 12px 14px;
+    border-radius: 8px; overflow-x: auto; margin: 10px 0; white-space: pre;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+
+  /* ---- top bar: the five stages ---------------------------------------- */
+  .bar {
+    position: sticky; top: 0; z-index: 5; background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar-in {
+    max-width: 920px; margin: 0 auto; padding: 8px 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .stages { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+  .stages::-webkit-scrollbar { display: none; }
+  .stages a {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: .04em;
+    text-decoration: none; color: var(--ink); background: var(--chip);
+    padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  }
+  .stages a.on { background: var(--accent); color: var(--on-accent); }
+  .theme {
+    font: 600 12px var(--font-mono); color: var(--muted); background: none;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; cursor: pointer;
+  }
+
+  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+  [id] { scroll-margin-top: 64px; }
+
+  .intro h1 { font-size: 28px; line-height: 1.2; margin: 8px 0 10px; }
+  .intro p { margin: 0 0 10px; max-width: 70ch; }
+  .intro .note { color: var(--muted); font-size: 14px; }
+  .kicker {
+    font: 700 12px var(--font-mono); text-transform: uppercase; letter-spacing: .14em;
+    color: var(--accent); margin: 0;
+  }
+  .thread { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; }
+  .thread li { background: var(--chip); border-radius: 6px; padding: 3px 9px; }
+
+  /* ---- a stage ----------------------------------------------------------- */
+  .stage { margin-top: 48px; }
+  .stage > h2 { font-size: 24px; margin: 0; }
+  .stage > .gloss { color: var(--muted); margin: 2px 0 12px; }
+  .toc { margin: 0 0 8px; padding-left: 20px; font-size: 15px; }
+  .toc li { margin: 2px 0; }
+  .toc .who { color: var(--muted); }
+
+  /* ---- a document -------------------------------------------------------- */
+  .doc { margin-top: 32px; }
+  .doc-head h3 { font-size: 21px; margin: 4px 0 8px; }
+  .meta { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 0 0 10px; font-size: 14px; }
+  .meta dt { color: var(--muted); }
+  .meta dd { margin: 0; }
+  .purpose { margin: 0 0 6px; font-size: 16px; }
+  .links { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+  .paper {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px 20px; font-size: 15px;
+  }
+  .src {
+    font: 600 12.5px/1.45 var(--font-mono); margin: 0 0 12px; padding: 6px 10px; border-radius: 6px;
+    border-left: 3px solid var(--muted); background: var(--chip);
+  }
+  .src.real { border-left-color: var(--good); }
+  .src.written { border-left-color: var(--orange); }
+  .paper h4 { font-size: 17px; margin: 18px 0 6px; }
+  .paper h4:first-of-type { margin-top: 4px; }
+  .paper h5 { font-size: 14.5px; margin: 14px 0 4px; }
+  .paper p { margin: 6px 0; }
+  .paper ul, .paper ol { margin: 6px 0; padding-left: 22px; }
+  .paper li { margin: 3px 0; }
+  .paper blockquote { margin: 8px 0; padding: 2px 12px; border-left: 3px solid var(--accent-2); color: var(--ink); }
+  .scroll { overflow-x: auto; margin: 8px 0; }
+  table { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 9px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 700; background: var(--chip); }
+  .scroll td:first-child code { white-space: nowrap; overflow-wrap: normal; }
+  td.n { font-family: var(--font-mono); white-space: nowrap; }
+  .fields { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; font-size: 14px; margin: 6px 0 10px; }
+  .fields dt { color: var(--muted); font-family: var(--font-mono); font-size: 13px; }
+  .fields dd { margin: 0; }
+  .pass { color: var(--good); font-weight: 700; }
+  .fail { color: var(--bad); font-weight: 700; }
+  .press { font-family: Georgia, "Times New Roman", serif; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+
+  /* ---- the prototype's frames ------------------------------------------- */
+  .frames { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; }
+  .frame { flex: 1 1 220px; max-width: 280px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
+  .frame-name { font: 600 12px var(--font-mono); color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  .frame-body { padding: 10px; font-size: 13.5px; }
+  .wf { border: 1px dashed var(--muted); border-radius: 6px; padding: 6px 8px; margin: 6px 0; color: var(--muted); }
+  .wf.btn { display: inline-block; border-style: solid; border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .wf.err { border-color: var(--bad); color: var(--bad); }
+  .wf.post { color: var(--ink); }
+  .hot { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+  @media (max-width: 560px) {
+    .intro h1 { font-size: 23px; }
+    .paper { padding: 14px 14px; }
+    .meta, .fields { grid-template-columns: 1fr; gap: 0 0; }
+    .meta dd, .fields dd { margin-bottom: 6px; }
+    .theme { display: none; }
+    .stages { gap: 4px; }
+    .stages a { font-size: 12px; padding: 6px 9px; letter-spacing: 0; }
+  }
+
+  /* ---- this page only: one document, the nine sections ----------------- */
+  .paper h4 { scroll-margin-top: 64px; }
+  .flow { display: flex; align-items: stretch; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+  .flow .step { flex: 1 1 160px; background: var(--chip); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px 12px; }
+  .flow .step b { display: block; }
+  .flow .step span { font-size: 13.5px; color: var(--muted); }
+  .flow .arrow { align-self: center; color: var(--accent-2); font-size: 22px; }
+  .assume { font: 700 11.5px var(--font-mono); letter-spacing: .06em; color: var(--orange);
+    border: 1px solid var(--orange); border-radius: 4px; padding: 0 5px; margin-right: 4px; }
+  td.acc { color: var(--good); font-weight: 700; white-space: nowrap; }
+  td.rej { color: var(--bad); font-weight: 700; white-space: nowrap; }
+  td.open { color: var(--orange); font-weight: 700; white-space: nowrap; }
+  details.how { margin: 8px 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  details.how summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+  .foot { color: var(--muted); font-size: 13px; margin: 24px 0 40px; }
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="bar-in">
+  <nav class="stages" aria-label="The nine sections">
+    <a href="#problem">1 Problem</a><a href="#for-whom">2 For whom</a><a href="#requirements">3 Requirements</a><a href="#not-now">4 Not in this version</a><a href="#flow">5 User flow</a><a href="#success">6 Success</a><a href="#data">7 Data and privacy</a><a href="#risks">8 Risks</a><a href="#review">9 Review</a>
+  </nav>
+  <button class="theme" type="button" id="theme" aria-label="Switch between light and dark">light / dark</button>
+</div></header>
+
+<main>
+  <section class="intro" id="top">
+    <p class="kicker">A PRD, in the nine sections of your final project</p>
+    <h1>Gaidai Eats: <code>docs/prd.md</code></h1>
+    <p>This is the PRD for <strong>Gaidai Eats</strong>, the review site from the midterm. It has the same nine sections as the <code>docs/prd.md</code> you write for your final project. Read it next to <a href="../timeline-docs/index.html#prd">Timeline's PRD</a>: that one is short, and this one shows every section filled in.</p>
+    <p class="src written">Written for this page. Gaidai Eats has no PRD of its own; this one comes from its real <code>DESIGN.md</code>, <code>FEATURES.md</code> and <code>render.yaml</code>. The places are real, from OpenStreetMap. The checks of Tabelog and Google Maps in section 1 are real, done on 2026-11-13. The other people, numbers and dates in it are made up.</p>
+  </section>
+
+  <article class="doc">
+    <div class="paper">
+      <div class="fields"><dt>Owner</dt><dd>Aiko (student)</dd><dt>Status</dt><dd>Reviewed 2026-11-13. Three open questions left (section 8).</dd><dt>Live at</dt><dd>gaidai-eats on Render</dd></div>
+
+      <h4 id="problem">1. Problem</h4>
+      <p>A student new to Hirakata wants to eat near campus, and does not know which places are good. Tabelog is in Japanese, and most new students cannot read it. Google Maps has reviews in English, and some may be by students, but they are mixed in with travellers and people who live here, and nothing says which writer is which. So in the first weeks, students eat at the same two or three places they already know, or they ask a friend.</p>
+      <p><strong>What it costs them:</strong> money and time on bad meals, and a small world. Many good places within a ten-minute walk are never tried.</p>
+      <h5>Why not Google Maps or Tabelog?</h5>
+      <p>Both already list these places, with reviews. We checked who writes them. On Tabelog, we read the newest reviews of eight places near the Nakamiya campus: 159 reviews, and <strong>all of them in Japanese</strong>. <strong>Not one writer said they were a student now</strong>, not even at the café inside the university's own ICC building. One said they had been a student, years ago. Most said nothing about themselves; of the few who did, most lived nearby or came with their family.</p>
+      <details class="how"><summary>How we checked</summary>
+        <p>Tabelog, 2026-11-13. The places Tabelog lists on the streets around campus, the eight with the most reviews; the first page of each one's reviews, newest first. A writer counts as a student only if they say so about themselves: naming 関西外大 to say where the shop is does not count. Tabelog does not show a writer's age.</p>
+        <div class="scroll"><table>
+          <tr><th>Place</th><th>Reviews read</th><th>In English</th><th>Says they are a student</th></tr>
+          <tr><td><a href="https://tabelog.com/osaka/A2707/A270702/27099566/dtlrvwlst/">うどん屋 ろっか</a></td><td>21</td><td>0</td><td>0</td></tr>
+          <tr><td><a href="https://tabelog.com/osaka/A2707/A270702/27066946/dtlrvwlst/">アマーク ド パラディ ICC</a> (in the ICC building)</td><td>20</td><td>0</td><td>0</td></tr>
+          <tr><td><a href="https://tabelog.com/osaka/A2707/A270702/27153453/dtlrvwlst/">ラーメン最高 枚方店</a></td><td>20</td><td>0</td><td>0</td></tr>
+          <tr><td><a href="https://tabelog.com/osaka/A2707/A270702/27030112/dtlrvwlst/">ちゃんぽん亭 豊助</a></td><td>20</td><td>0</td><td>0 (one was, years ago)</td></tr>
+          <tr><td><a href="https://tabelog.com/osaka/A2707/A270702/27019196/dtlrvwlst/">ニューデリー 枚方店</a></td><td>20</td><td>0</td><td>0</td></tr>
+          <tr><td><a href="https://tabelog.com/osaka/A2707/A270702/27065194/dtlrvwlst/">すき家 枚方中宮東之町店</a></td><td>18</td><td>0</td><td>0</td></tr>
+          <tr><td><a href="https://tabelog.com/osaka/A2707/A270702/27121961/dtlrvwlst/">WIZARD COFFEE STAND</a></td><td>20</td><td>0</td><td>0</td></tr>
+          <tr><td><a href="https://tabelog.com/osaka/A2707/A270702/27025724/dtlrvwlst/">功寿し</a></td><td>20</td><td>0</td><td>0</td></tr>
+        </table></div>
+        <p><strong>Google Maps</strong>, the same day, the same eight places. Not signed in, Google Maps shows three reviews of each place, the ones it calls most relevant; we read those, in English, as a new student would see them.</p>
+        <div class="scroll"><table>
+          <tr><th>Place</th><th>Reviews on Google Maps</th><th>Of the 3 shown, in English</th></tr>
+          <tr><td>うどん屋 ろっか</td><td>272</td><td>2</td></tr>
+          <tr><td>Hamac de Paradis ICC</td><td>442</td><td>3</td></tr>
+          <tr><td>ラーメン最高</td><td>147</td><td>0</td></tr>
+          <tr><td>ちゃんぽん亭 豊助</td><td>48</td><td>3</td></tr>
+          <tr><td>ニューデリー (now permanently closed)</td><td>29</td><td>2</td></tr>
+          <tr><td>すき家</td><td>298</td><td>3</td></tr>
+          <tr><td>WIZARD COFFEE STAND</td><td>50</td><td>3</td></tr>
+          <tr><td>功寿し</td><td>29</td><td>1</td></tr>
+        </table></div>
+        <p>Google chooses which reviews to show, partly by the reader's language, so an English reader may see more English reviews than there are.</p>
+      </details>
+      <p><strong>Google Maps is different, and it changed this section.</strong> Of the 24 reviews it showed us, <strong>17 were in English</strong>, mostly by people from abroad who seem to live near campus: one has <em>moved back to the states</em> and misses the place; one goes <em>once a week</em>. So a new student who reads English can already find reviews there. Some of those writers may be students; nobody in the 24 says so. What a reader cannot do is read only the students. And one person wrote 4 of the 24, so a few people decide what the reviews say.</p>
+      <p>A student wants to know if it is cheap, if it is open after the last class, if the staff will be patient with someone who does not speak Japanese, and if it is good for a group of five.</p>
+      <p><strong>So the difference is not the language, and it is not that students are missing from Google Maps. It is that there, a student is one writer among many, and you cannot tell which.</strong> On Gaidai Eats every writer is a student, and the reviews answer a student's questions. That is a smaller difference than we first thought, so it is also the biggest risk (section 8): if students do not write, Google Maps already does most of the job.</p>
+
+      <h4 id="for-whom">2. For whom</h4>
+      <div class="scroll"><table>
+        <tr><th>Who</th><th>What they need</th></tr>
+        <tr><td><strong>The reader</strong>: an exchange student in their first month at Kansai Gaidai</td><td>To pick a place in a few minutes, on a phone, in English. Usually walking or on a bicycle, so near matters. Often on a small budget.</td></tr>
+        <tr><td><strong>The writer</strong>: a student who has been here a term or more</td><td>A quick way to say what was good and what was not, so new students do not repeat their mistakes.</td></tr>
+      </table></div>
+      <p><strong>Not for:</strong> the restaurants themselves. Owners cannot reply to reviews or edit their page in this version.</p>
+      <p><strong>Checked with a real person:</strong> two students in their first month, on 2026-11-06. Both said they choose by asking a friend, and both said they would trust a review more if they knew another student wrote it. Two people is not enough to be sure; see section 8.</p>
+
+      <h4 id="requirements">3. Requirements</h4>
+      <p><em>Must</em> is in this version. <em>Should</em> is in this version if there is time, and the product still works without it.</p>
+      <div class="scroll"><table>
+        <tr><th>#</th><th>Requirement</th><th></th></tr>
+        <tr><td class="n">R1</td><td>The home page lists places nearest the Nakamiya campus first, 20 to a page. Each card shows the name, the category, the average stars and the number of reviews.</td><td>must</td></tr>
+        <tr><td class="n">R2</td><td>Search by name, in English or Japanese: <em>starbucks</em> and <em>スターバックス</em> find the same place.</td><td>must</td></tr>
+        <tr><td class="n">R3</td><td>Filter by category: restaurant, café, fast food, ice cream. Bars and pubs are hidden until the reader turns them on.</td><td>must</td></tr>
+        <tr><td class="n">R4</td><td>A place's page shows its name in English when one is known, and in Japanese under it; its rating; and its reviews, newest first.</td><td>must</td></tr>
+        <tr><td class="n">R5</td><td>Anyone can read every page, with no account.</td><td>must</td></tr>
+        <tr><td class="n">R6</td><td>To write a review, a person signs up with a username and a password. A review is 1 to 5 stars and a text of 1 to 2,000 characters.</td><td>must</td></tr>
+        <tr><td class="n">R7</td><td>The reviewer is always the person logged in. Nobody can post a review under another name.</td><td>must</td></tr>
+        <tr><td class="n">R8</td><td>Every page works on a phone, works with the keyboard alone, and keeps working when JavaScript is off.</td><td>must</td></tr>
+        <tr><td class="n">R9</td><td>Every page credits OpenStreetMap, says it is a student project, not run by the university, and says each review is its writer's opinion.</td><td>must</td></tr>
+        <tr><td class="n">R10</td><td>The list updates as the reader types, without reloading the page, and the address changes with it so a search can be shared.</td><td>should</td></tr>
+        <tr><td class="n">R11</td><td>Each review has a <em>Report</em> link that tells the owner which review, and why.</td><td>should</td></tr>
+      </table></div>
+
+      <h4 id="not-now">4. Not in this version</h4>
+      <p>Each item is left out on purpose. The reason is what a reviewer will ask about.</p>
+      <div class="scroll"><table>
+        <tr><th>Left out</th><th>Why</th></tr>
+        <tr><td>Photos</td><td>A photo needs storage, size limits and someone to remove bad ones. That is a project of its own.</td></tr>
+        <tr><td>Editing or deleting a review</td><td>Two of the midterm's features. First see whether people write reviews at all.</td></tr>
+        <tr><td>A map</td><td>Each place links to OpenStreetMap instead. Map tiles come from a service with its own rules and limits.</td></tr>
+        <tr><td>Sample reviews</td><td>The places are real businesses. A made-up review of a real shop is unfair to it, and looks real.</td></tr>
+        <tr><td>Password reset</td><td>It needs email, and the site keeps no email (section 7).</td></tr>
+        <tr><td>Live map data</td><td>The places are a saved copy, loaded once. The site never waits on a map service.</td></tr>
+      </table></div>
+
+      <h4 id="flow">5. User flow</h4>
+      <p>Three screens. Log in and sign up are Django's own pages, and appear only on the way to writing a review.</p>
+      <div class="flow">
+        <div class="step"><b>Places</b><span>search, filter, and pick a card</span></div>
+        <div class="arrow">&rarr;</div>
+        <div class="step"><b>A place</b><span>rating and reviews; <em>Write a review</em></span></div>
+        <div class="arrow">&rarr;</div>
+        <div class="step"><b>Write a review</b><span>stars and text; not logged in? log in first, then back here</span></div>
+      </div>
+      <ol>
+        <li>A new student opens the site on their phone. The places nearest campus are already there.</li>
+        <li>They type <em>ramen</em>. The list shrinks to the ramen places, nearest first.</li>
+        <li>They open one with 4.2 stars and 9 reviews, read three of them, and go.</li>
+        <li>That evening they press <em>Write a review</em>, sign up, give 4 stars, write two lines, and are back on the place's page with their review at the top.</li>
+      </ol>
+
+      <h4 id="success">6. Success, and how we will measure it</h4>
+      <div class="scroll"><table>
+        <tr><th>Goal</th><td>A new student can find a place worth trying, from reviews they can read.</td></tr>
+        <tr><th>Success metric</th><td><strong>Reviewed places near campus</strong>: of the 100 places nearest the Nakamiya campus, how many have at least 3 reviews.</td></tr>
+        <tr><th>Target and time</th><td><strong>30 of 100</strong> by 31 January 2027, the end of the first full term after launch.</td></tr>
+        <tr><th>Guardrail metric</th><td><strong>Reviews removed</strong> stay below <strong>2 in 100</strong>. If people start writing fake or abusive reviews to reach the target, this number rises.</td></tr>
+        <tr><th>How we measure it</th><td>Both are one database query, run by hand every Friday and written in the tracker. No tracking code is added, and nothing about the readers is collected to count them.</td></tr>
+      </table></div>
+      <p>Why reviews and not visitors: a visit says someone came, not that the site helped them. A place with three reviews is one a new student can decide about.</p>
+
+      <h4 id="data">7. Data and privacy</h4>
+      <div class="scroll"><table>
+        <tr><th>What is kept</th><th>Who can read it</th><th>Why it is needed</th></tr>
+        <tr><td>Username</td><td>Everyone, next to each review</td><td>A review needs an author.</td></tr>
+        <tr><td>Password</td><td>Nobody. Django stores only a hash, never the password itself.</td><td>To log in.</td></tr>
+        <tr><td>Each review: stars, text, date, place</td><td>Everyone</td><td>It is the product.</td></tr>
+        <tr><td>Error reports, in Sentry</td><td>The owner</td><td>To find bugs. Set up to send no names, emails, cookies or form text (<code>send_default_pii=False</code>).</td></tr>
+      </table></div>
+      <ul>
+        <li><strong>Not kept:</strong> real names, email addresses, the reader's location. The distance on each card is measured from campus, not from the reader.</li>
+        <li><strong>Where it is stored:</strong> the database is Supabase, in Sydney; the site runs on Render, in Singapore. Both are outside Japan, so the sign-up page says so.</li>
+        <li><strong>Japan's APPI:</strong> a username and the reviews linked to it are personal information. A person can ask for their account and reviews to be deleted. This version has no button for that, so the owner does it by hand in Django's admin, within a week of the request.</li>
+        <li><strong>Reviews that name a person.</strong> A review that names a staff member is someone else's personal data. It is removed on request (section 8).</li>
+        <li><strong>The agent never sees real user data.</strong> Tests make up their own people and places, and nothing from the live database is pasted into a prompt.</li>
+      </ul>
+
+      <h4 id="risks">8. Risks and open questions</h4>
+      <div class="scroll"><table>
+        <tr><th>Risk</th><th>What we do about it</th></tr>
+        <tr><td><strong>The site stays empty.</strong> With no student reviews, it has nothing Google Maps and Tabelog do not, and nobody comes back to write one.</td><td>Ask the students in one class to review the places they already know, in the first week. Nine students and three places each is 27 places with a review.</td></tr>
+        <tr><td><strong>Fake reviews.</strong> An owner praises their own shop, or attacks a rival.</td><td>The owner reads every new review each Friday. Readers can report one (R11).</td></tr>
+        <tr><td><strong>A review is unfair to a real business</strong>, or untrue.</td><td>Every page says the reviews are people's opinions. A business can report a review the same way a reader can (R11).</td></tr>
+        <tr><td><strong>The first page load is slow.</strong> Render's free plan stops the site when nobody visits for a while, and the next visitor waits for it to start.</td><td>Accepted for now: it costs nothing. If readers leave before it loads, a paid plan is the fix (see the CFO's row in section 9).</td></tr>
+        <tr><td><strong>The free plans stop being enough.</strong> More visitors, or a database past its free size.</td><td>Paid plans for a site this size cost a few hundred dollars a year at most. Ask a student club to cover it, before it is needed.</td></tr>
+        <tr><td><strong>The places go out of date.</strong> A shop closes; a new one opens. The Indian restaurant ニューデリー, in the October snapshot, is permanently closed on Google Maps by 13 November.</td><td>Run <code>load_places</code> on a new OpenStreetMap snapshot each term. It keeps the reviews.</td></tr>
+      </table></div>
+      <p><strong>Open questions</strong></p>
+      <ul>
+        <li><span class="assume">ASSUMPTION</span> New students will trust reviews from strangers. Both people asked said they trust friends. Ask five more new students before building anything else.</li>
+        <li><span class="assume">ASSUMPTION</span> A new student will choose a site where every writer is a student over Google Maps, which already has English reviews of most places near campus (section 1). Ask the five new students which one they would open first.</li>
+        <li><span class="assume">ASSUMPTION</span> Students who have been here a term will write reviews at all. Nothing pays them back for it yet.</li>
+      </ul>
+
+      <h4 id="review">9. Review</h4>
+      <p>Four reviewers, each in a new session, each asked only to find what is wrong. Every objection is decided. Both <em>accept</em> and <em>reject</em> are allowed; a reason is required.</p>
+      <div class="scroll"><table class="review">
+        <tr><th>Reviewer</th><th>Objection</th><th>Decision</th><th>Why</th><th>What changed</th></tr>
+        <tr><td>CEO</td><td>Google Maps and Tabelog already have reviews of these places. Why would anyone use this?</td><td class="acc">accept in part</td><td>We checked. Tabelog: 159 reviews, none in English, and no writer said they were a student. Google Maps: 17 of the 24 shown were in English. So the language gap is mostly filled already. Students may write there too, but among travellers and locals. What is left is a site where only students write, which is a smaller reason to exist.</td><td>Section 1 shows both checks. Section 8 has a new open question: is the student voice enough?</td></tr>
+        <tr><td>CEO</td><td>Sample reviews would make the site look alive on day one.</td><td class="rej">reject</td><td>The places are real businesses. A made-up review of a real shop, in public, is unfair to it and looks real.</td><td>No sample reviews. The empty site is a risk in section 8, with a plan.</td></tr>
+        <tr><td>CPO</td><td>Most names are in Japanese only, and most readers cannot read them.</td><td class="acc">accept</td><td>It is the biggest problem the data has.</td><td>R4: English first when known. R2: search finds either.</td></tr>
+        <tr><td>CPO</td><td>Bars and pubs do not belong on a site for students.</td><td class="acc">accept in part</td><td>They are part of the area, and many students are over 20. Some are not.</td><td>R3: hidden until the reader turns them on.</td></tr>
+        <tr><td>CPO</td><td>Require log-in for every page, so the site knows who reads it.</td><td class="rej">reject</td><td>A review site is public. Reading should cost nothing, and an account is personal data we do not need.</td><td>Nothing. R5 stays.</td></tr>
+        <tr><td>CTO</td><td>Build the frontend in React, with Django as an API.</td><td class="rej">reject</td><td>Two programs in two languages, and most features would change both. htmx gives the parts that react, and the server still sends HTML.</td><td>Nothing. R10 stays a should.</td></tr>
+        <tr><td>CTO</td><td>Store each place's average rating, so the list is fast.</td><td class="rej">reject</td><td>About 1,200 places; one query works it out. A stored copy can disagree with the reviews.</td><td>Nothing. Look again if a page is ever slow.</td></tr>
+        <tr><td>CFO</td><td>Three services (Render, Supabase, Sentry) is three bills.</td><td class="rej">reject</td><td>All three are on free plans, and the site's size fits inside them.</td><td>The cost of each free plan's limits is written in section 8.</td></tr>
+        <tr><td>CFO</td><td>When the free plans stop being enough, who pays?</td><td class="acc">accept</td><td>It is a fair question, and it has a small answer. The site is small and a student project, so server costs stay low: even on paid plans, a few hundred dollars a year at most. A student club's budget could cover that.</td><td>A cost line in section 8. Before the free plans run out, ask a club to pay for the next year.</td></tr>
+      </table></div>
+      <p>The CFO's last question was not a reason to stop. It was a question nobody had asked, and now the PRD has an answer to it.</p>
+    </div>
+  </article>
+
+  <footer class="foot">Places © OpenStreetMap contributors, ODbL. Gaidai Eats is a student project, not run by Kansai Gaidai University.</footer>
+</main>
+
+<script>
+  // The theme button: switches between light and dark, starting from the device's setting.
+  (function () {
+    var root = document.documentElement;
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+    document.getElementById("theme").addEventListener("click", function () {
+      var now = root.getAttribute("data-theme") || (dark && dark.matches ? "dark" : "light");
+      root.setAttribute("data-theme", now === "dark" ? "light" : "dark");
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "t" && !e.metaKey && !e.ctrlKey && !e.altKey) document.getElementById("theme").click();
+    });
+
+    // Light the section the reader is in.
+    var links = Array.prototype.slice.call(document.querySelectorAll(".stages a"));
+    var stages = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+    function light() {
+      var y = window.scrollY + 90, on = -1;
+      stages.forEach(function (s, i) { if (s.offsetTop <= y) on = i; });
+      links.forEach(function (a, i) { a.classList.toggle("on", i === on); });
+    }
+    window.addEventListener("scroll", light, { passive: true });
+    window.addEventListener("hashchange", light);
+    light();
+  })();
+</script>
+</body>
+</html>
