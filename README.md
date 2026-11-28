@@ -32,6 +32,8 @@ what to read or watch afterwards, and the demos built in front of the room.
 | `class-18/` | Class 18 — Workshop: Supabase, Render and Sentry, on your own app |
 | `class-19/` | Class 19 — Product thinking: what are you really building? |
 | `class-20/` | Class 20 — Product thinking: your PRD and the exec council |
+| `class-23/` | Class 23 — The world of startups · Studio: working lab |
+| `class-24/` | Class 24 — Privacy and AI · Studio: working lab |
 | `on-demand-A/` | On-Demand A — Computing foundations, continued: how data is stored and represented |
 | `on-demand-B/` | On-Demand B — Documentary: *The Thinking Game* |
 | `demos/day-trip-planner/` | Easy Peasy Vacation Planning |
