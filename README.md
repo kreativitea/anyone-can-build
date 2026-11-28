@@ -32,6 +32,8 @@ what to read or watch afterwards, and the demos built in front of the room.
 | `class-18/` | Class 18 — Workshop: Supabase, Render and Sentry, on your own app |
 | `class-19/` | Class 19 — Product thinking: what are you really building? |
 | `class-20/` | Class 20 — Product thinking: your PRD and the exec council |
+| `class-21/` | Class 21 — Product metrics: notifications and search |
+| `class-22/` | Class 22 — Studio: build session |
 | `class-23/` | Class 23 — The world of startups · Studio: working lab |
 | `class-24/` | Class 24 — Privacy and AI · Studio: working lab |
 | `on-demand-A/` | On-Demand A — Computing foundations, continued: how data is stored and represented |
