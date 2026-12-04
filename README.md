@@ -36,6 +36,7 @@ what to read or watch afterwards, and the demos built in front of the room.
 | `class-22/` | Class 22 — Studio: build session |
 | `class-23/` | Class 23 — The world of startups · Studio: working lab |
 | `class-24/` | Class 24 — Privacy and AI · Studio: working lab |
+| `class-25/` | Class 25 — Scaling · The problem, again, and what is graded |
 | `on-demand-A/` | On-Demand A — Computing foundations, continued: how data is stored and represented |
 | `on-demand-B/` | On-Demand B — Documentary: *The Thinking Game* |
 | `demos/day-trip-planner/` | Easy Peasy Vacation Planning |
